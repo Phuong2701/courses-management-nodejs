@@ -1,0 +1,131 @@
+<form class="mt-4" name="container-form" method="POST" action="/courses/handle-delete-all" >
+  <div class="mt-4">
+    <h3>Danh sách khóa học</h3>
+    <a href="/me/trash/courses">Thùng rác ({{deleteCount}})</a>
+    <div class="mt-2 d-flex align-items-center">
+        <div class="form-group form-check d-flex align-items-center mr-4">
+          <input type="checkbox" class="form-check-input" id="check-box-all">
+          <label class="form-check-label" for="check-box-all">Chọn tất cả</label>
+       </div>
+       <select class="form-control form-control-sm w-auto mr-4" name="action" required>
+          <option value="">--Chọn hành động--</option>
+          <option value="delete">Xóa</option>
+        </select>
+        <button type="submit" class="btn btn-primary btn-check-all-submit" disabled>Thực hiện</button>
+    </div>
+
+  </div>
+    <table class="table mt-4">
+      <thead>
+        <tr>
+          <th></th>
+          <th scope="col">#</th>
+          <th scope="col">Tên
+              {{{sortable 'name' _sort}}}  
+          </th>
+          <th scope="col" colspan="4">Mô tả</th>
+        </tr>
+      </thead>
+  <tbody>
+    {{#each courses}}
+      <tr>
+        <td>
+          <div class="form-group form-check">
+            <input type="checkbox" class="form-check-input" name="courseIds[]" value="{{this._id}}">
+          </div>
+        </td>
+        <th scope="row">{{sum @index 1}}</th>
+        <td>{{this.name}}</td>
+        <td>{{this.description}}</td>
+        <td>
+          <a href="/courses/{{this._id}}/update">Sửa</a>
+        </td>
+        <td>
+          <a href="" data-toggle="modal" data-target="#delete-course" data-id="{{this._id}}">Xóa</a>
+        </td>
+      </tr>
+      {{else}}
+        <tr>
+          <td colspan="6" class="text-center">
+              Bạn chưa đăng khóa học nào.
+              <a href="/courses/create">Đăng khóa học</a>
+            </td>
+        </tr>
+    {{/each}}
+  </tbody>
+</table>
+</form>
+
+{{!-- delete form --}}
+<form name="delete-course-form" method="POST"></form>
+
+{{!-- confirm modal --}}
+
+<div class="modal" id="delete-course" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Xoá khóa học</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p>Bạn có chắc chắn muốn xóa không?</p>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-delete" type="button" class="btn btn-danger">Xóa bỏ</button>
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Đóng</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script>
+  document.addEventListener('DOMContentLoaded',function(){
+    var dataId ;
+    var deleteForm = document.forms['delete-course-form'];
+    //var containerForm = document.forms['container-form'];
+    var containerForm = $('form[name="container-form"]');
+    var checkBoxAll = $('#check-box-all');
+    var checkBoxItem = $('input[name="courseIds[]"]');
+    var btnCheckAllSubmit = $('.btn-check-all-submit');
+
+    $('#delete-course').on('show.bs.modal', function (event) {
+    var button = $(event.relatedTarget);
+    dataId = button.data('id'); 
+});
+    var btnDelete = document.getElementById('btn-delete');
+    btnDelete.onclick = function () {
+      deleteForm.action = '/courses/' + dataId + '?_method=DELETE';
+      deleteForm.submit();
+    }
+
+    checkBoxAll.change(function(){
+      var isChecked = $(this).prop('checked');
+      checkBoxItem.prop('checked',isChecked);
+      renderCheckAllSubmit();
+    });
+     
+      checkBoxItem.change(function(){
+       var isCheckedAll = checkBoxItem.length === $('input[name="courseIds[]"]:checked').length;
+       checkBoxAll.prop('checked',isCheckedAll);
+       renderCheckAllSubmit();
+     })
+
+     function renderCheckAllSubmit(){
+        var isCheckedAllSubmit = $('input[name="courseIds[]"]:checked').length;
+
+        if(isCheckedAllSubmit > 0){
+            btnCheckAllSubmit.attr('disabled',false);
+        }else{
+            btnCheckAllSubmit.attr('disabled',true);
+        }
+     }
+   
+  });
+
+  
+
+</script>
