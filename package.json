@@ -11,6 +11,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "morgan": "^1.10.1",
     "express": "^5.1.0",
     "method-override": "^3.0.0",
     "mongodb": "^6.18.0",
@@ -20,7 +21,6 @@
   },
   "devDependencies": {
     "express-handlebars": "^8.0.3",
-    "morgan": "^1.10.1",
     "sass": "^1.90.0",
      "nodemon": "^3.1.10"
   }
